@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feud — Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body data-screen="title">
+<div id="stage">
+  <div class="rays"></div>
+
+  <!-- TITLE -->
+  <section class="screen" id="s-title">
+    <h1 class="logo" id="title-text"></h1>
+    <div class="logo-sub">SURVEY SAYS…</div>
+  </section>
+
+  <!-- MAIN ROUND -->
+  <section class="screen" id="s-round">
+    <header class="top">
+      <div class="team" id="team0"><div class="t-name" id="t0-name"></div><div class="t-score" id="t0-score">0</div></div>
+      <div class="bankbox"><div class="bank" id="bank">0</div><div class="mult" id="mult"></div></div>
+      <div class="team" id="team1"><div class="t-name" id="t1-name"></div><div class="t-score" id="t1-score">0</div></div>
+    </header>
+    <div class="question" id="question"></div>
+    <div class="frame"><div class="answers" id="answers"></div></div>
+    <div class="banner" id="banner"></div>
+  </section>
+
+  <!-- FAST MONEY -->
+  <section class="screen" id="s-fm">
+    <header class="fm-top">
+      <div class="fm-title">FAST MONEY</div>
+      <div class="fm-timer" id="fm-timer">30</div>
+    </header>
+    <div class="frame fm-frame">
+      <div class="fm-cols">
+        <div class="fm-col"><div class="fm-name" id="fm-n0"></div><div class="fm-rows" id="fm-p0"></div></div>
+        <div class="fm-col"><div class="fm-name" id="fm-n1"></div><div class="fm-rows" id="fm-p1"></div></div>
+      </div>
+    </div>
+    <div class="fm-total"><span>TOTAL</span><b id="fm-total">0</b></div>
+    <div class="fm-win" id="fm-win">WINNER!</div>
+  </section>
+
+  <!-- WINNER -->
+  <section class="screen" id="s-winner">
+    <div class="w-label">WINNERS</div>
+    <div class="w-name" id="w-name"></div>
+    <div class="w-score" id="w-score"></div>
+  </section>
+
+  <!-- STRIKES -->
+  <div class="xs" id="xs"></div>
+</div>
+
+<div id="gate">
+  <div>
+    <b>Click to start the board</b>
+    <span>Enables sound. Double-click any time for full screen.</span>
+  </div>
+</div>
+
+<script src="js/questions.js"></script>
+<script src="js/core.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>
