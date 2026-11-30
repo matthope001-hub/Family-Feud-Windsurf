@@ -1,177 +1,50 @@
-# Family Feud Game 🎉
+# Natalie's Feuding Family
 
-A fully functional browser-based Family Feud game with authentic TV show sound effects, animations, and a complete host control panel for backend game management.
+A Family Feud–style party game: a host panel on the laptop drives a game board on the TV.
 
-## Features 🎮
+## Run it
 
-### 🎵 Authentic Sound Effects
-- **Correct Answer**: Classic "YES" ding sound from the TV show
-- **Wrong Answer**: Authentic Family Feud buzzer sound
-- **Strike Sound**: Buzzer plays when teams get strikes
-- **Win Sound**: Game show-style victory melody
-- **Theme Song**: Custom Family Feud-inspired theme music
+1. Open `index.html` (or the hosted site) and click **Host panel**.
+2. In the host panel click **Open board**, drag that window to the TV.
+3. Click the board once to enable sound. Double-click it for full screen.
 
-### 🎯 Game Mechanics
-- **Two-Team Gameplay**: Teams alternate turns answering survey questions
-- **Smart Answer Matching**: Accepts partial matches (e.g., "tv" matches "Watch TV")
-- **Strike System**: 3 strikes and the round ends
-- **Point System**: Each answer has different point values based on survey responses
-- **Visual Feedback**: Green reveal for correct answers, red shake for wrong answers
+Host and board must be open in the same browser on the same computer.
 
-### �️ Host Control Panel (NEW!)
-- **Complete Backend Control**: Separate host panel for game management
-- **Answer Visibility**: Host can see all answers and their point values
-- **Manual Answer Reveal**: Host can reveal answers individually
-- **Score Management**: Add points manually to teams
-- **Game Control**: Load questions, add strikes, switch teams, reset rounds
-- **Sound Effects Control**: Trigger any sound effect manually
-- **Real-time Sync**: Host panel syncs with main game in real-time
+## Files
 
-### 🏠 Welcome Page (NEW!)
-- **Professional Landing Page**: Beautiful welcome screen with game instructions
-- **Theme Music**: Auto-playing theme song with volume controls
-- **Easy Navigation**: Quick access to game and host panel
-- **Game Instructions**: Clear how-to-play guide for new players
+| File | Purpose |
+|---|---|
+| `index.html` | Launcher |
+| `host.html`, `js/host.js`, `css/host.css` | Host panel — the only place game state changes |
+| `board.html`, `js/board.js`, `css/board.css` | TV board — display only, scales to any screen |
+| `js/core.js` | Shared state, sync, sounds, question parsing |
+| `js/questions.js` | Starter question set |
+| `sounds/` | Sound effects (mapping at the top of `js/core.js`) |
 
-### �🎨 Visual Design
-- **Authentic Theme**: Golden color scheme matching the TV show
-- **Responsive Design**: Works on desktop and mobile devices
-- **Smooth Animations**: Answer reveals, strikes, and transitions
-- **Professional UI**: Clean, modern interface with game show aesthetics
-- **Navigation System**: Easy switching between welcome page, game, and host panel
+## Hosting a round
 
-## How to Play 🎲
+| Stage | What you do |
+|---|---|
+| Face-off | Reveal what players say (`1`–`8`). Miss = `X`. Click the team that plays. |
+| Playing | Reveal correct answers, `X` for strikes. Third strike starts the steal. |
+| Steal | Reveal the guess if it's on the board, then **Steal succeeds** or **Steal fails**. |
+| Round over | Reveal the rest, then **Next question**. |
 
-### For Players:
-1. **Go to Welcome Page**: Open `welcome.html` in your web browser
-2. **Start Game**: Click "Start Game" to begin playing
-3. **Team 1 Begins**: The first team starts answering the survey question
-4. **Type Answers**: Enter your answer in the input field and press Enter or click Submit
-5. **Score Points**: Correct answers reveal with point values
-6. **Avoid Strikes**: Wrong answers add strikes - 3 strikes ends the round
-7. **Switch Teams**: Teams alternate after strikes
-8. **Win the Game**: Highest score after all questions wins!
+Revealing every answer while playing awards the bank automatically. `Ctrl+Z` undoes anything. ×2 / ×3 multipliers per round.
 
-### For Hosts:
-1. **Open Host Panel**: Click "Host Panel" on welcome page or open `host.html`
-2. **View All Answers**: See complete answer list with point values
-3. **Control Game Flow**: Load questions, reveal answers, manage strikes
-4. **Manage Scores**: Add points manually as needed
-5. **Sound Control**: Trigger sound effects for dramatic effect
-6. **Real-time Sync**: Changes automatically sync with player game
+## Fast Money
 
-## Pages & Files �
+**Set up Fast Money** picks 5 unused questions (↻ swaps one). Type what the player said — it auto-matches the survey answer — then reveal **Answer** and **Points**. `Space` starts/pauses the timer (30s / 35s by default). Player 1's answers hide automatically when you switch to Player 2. Winner banner at 200.
 
-### Main Pages
-```
-windsurf-project/
-├── welcome.html          # Welcome page with theme music
-├── index.html            # Main game interface
-├── host.html             # Host control panel
-├── styles.css            # Global styling
-├── script.js             # Main game logic
-├── host.js               # Host panel logic
-├── sounds/               # Audio files directory
-│   ├── correct-answer.mp3
-│   ├── family-feud-buzzer.mp3
-│   ├── family-feud-yes-ding.mp3
-│   └── family-feud-theme.mp3 (empty - fallback to generated)
-└── README.md             # This file
-```
+## Questions
 
-### Navigation
-- **Welcome Page** (`welcome.html`): Landing page with theme music and navigation
-- **Main Game** (`index.html`): Player game interface
-- **Host Panel** (`host.html`): Backend control panel for game hosts
+Questions tab → import from a Google Sheet link (shared as *anyone with the link can view*), a CSV/TSV/JSON file, or pasted rows. Accepted row formats:
 
-## Host Panel Features 🎙️
+- `question, answer, points, answer, points, …` (a leading category column is fine)
+- `question, answer, points` — one answer per row
 
-### Game Controls
-- **Question Selection**: Choose from 5 survey questions
-- **Quick Actions**: Load questions, add strikes, switch teams
-- **Game Management**: New game, next question, end game
-- **Round Control**: Reset current round
+Used questions are tracked so they don't repeat; **Reset used** clears that.
 
-### Answer Management
-- **Answer Visibility**: See all answers with point values
-- **Manual Reveal**: Reveal specific answers on demand
-- **Score Management**: Add custom points to teams
-- **Visual Indicators**: See which answers are already revealed
+## Keys
 
-### Sound Effects
-- **Manual Trigger**: Play any sound effect on command
-- **Correct Answer**: Success sound for right answers
-- **Wrong Answer**: Buzzer for incorrect responses
-- **Strike**: Dramatic strike sound
-- **Win Sound**: Victory fanfare
-
-### Real-time Status
-- **Game State**: Current question, team, strikes, answers found
-- **Live Scores**: Real-time score updates for both teams
-- **Connection Status**: Shows sync status with main game
-- **Auto-sync**: Changes automatically reflect in player game
-
-## Technical Details 🛠️
-
-### Technologies Used
-- **HTML5**: Semantic structure and game layout
-- **CSS3**: Animations, transitions, and responsive design
-- **JavaScript ES6+**: Game logic, sound system, and interactivity
-- **Web Audio API**: Dynamic sound generation for theme and win sounds
-- **LocalStorage**: Real-time sync between host panel and main game
-
-### Real-time Synchronization
-- **Bidirectional Sync**: Host panel and main game stay in sync
-- **State Broadcasting**: Game state updates every second
-- **Change Detection**: Immediate updates when host makes changes
-- **Conflict Resolution**: Host controls take precedence over player actions
-
-### Sound System
-- **Authentic TV Sounds**: Downloaded from official sources
-- **Fallback Generation**: Custom sounds if audio files fail
-- **Volume Control**: Adjustable volume in welcome page
-- **Multiple Formats**: Support for various audio scenarios
-
-## Browser Compatibility 🌐
-
-- **Chrome**: Full support (recommended)
-- **Firefox**: Full support
-- **Safari**: Full support
-- **Edge**: Full support
-- **Mobile**: Responsive design works on all modern mobile browsers
-
-## Getting Started 🚀
-
-### For Players:
-1. **Download/Clone** the project files
-2. **Open** `welcome.html` in a web browser
-3. **Enjoy** the theme music and click "Start Game"
-4. **Play** Family Feud with friends!
-
-### For Hosts:
-1. **Open** `welcome.html` in your browser
-2. **Click** "Host Panel" to open the control interface
-3. **Manage** the game while players play on the main screen
-4. **Control** sound effects, scores, and game flow
-
-### Two-Screen Setup (Recommended):
-- **Screen 1**: Main game for players (`index.html`)
-- **Screen 2**: Host panel for game control (`host.html`)
-- **Real-time Sync**: Both screens stay synchronized automatically
-
-No installation required - it's a pure web-based game!
-
-## Future Enhancements 🔮
-
-- [ ] Add more survey questions
-- [ ] Implement Fast Money round
-- [ ] Add player names and customization
-- [ ] Include timer for answers
-- [ ] Add sound volume controls in game
-- [ ] Implement WebSocket for true real-time multiplayer
-- [ ] Add audience voting feature
-- [ ] Create mobile app version
-
----
-
-**Enjoy the complete Family Feud experience with professional host controls!** 🎊
+`1`–`8` reveal · `X` strike · `Space` Fast Money timer · `Ctrl+Z` undo
