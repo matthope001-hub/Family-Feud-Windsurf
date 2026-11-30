@@ -20,6 +20,7 @@
     if (fx) S.fx = { id: S.rev, ...fx };
     Feud.save(S);
     render();
+    checkWin();
   }
   function undo() {
     if (!history.length) return toast('Nothing to undo');
@@ -30,6 +31,24 @@
     Feud.save(S);
     render();
     toast('Undone');
+  }
+
+  // auto winner: after a bank is awarded, if a team reached the target, show the winner screen
+  let winTimer = null;
+  const leader = () => {
+    const t = S.target ?? 300, [a, b] = S.teams;
+    if (Math.max(a.score, b.score) < t || a.score === b.score) return null;
+    return a.score > b.score ? 0 : 1;
+  };
+  function checkWin() {
+    if (winTimer || S.winner != null || S.screen !== 'round' || S.round.phase !== 'done') return;
+    const t = leader();
+    if (t == null) return;
+    toast(`${S.teams[t].name} reached ${S.target ?? 300}! Showing winner…`);
+    winTimer = setTimeout(() => {
+      winTimer = null;
+      if (S.winner == null && S.screen === 'round' && leader() === t) A.winner({ t });
+    }, 3000);
   }
 
   let toastT;
@@ -87,7 +106,7 @@
     newGame: () => {
       if (!confirm('Start a new game? Scores, the current round and Fast Money will be cleared.')) return;
       commit(s => {
-        const keep = { rev: s.rev, title: s.title, teams: s.teams.map(t => ({ name: t.name, score: 0 })) };
+        const keep = { rev: s.rev, title: s.title, target: s.target ?? 300, teams: s.teams.map(t => ({ name: t.name, score: 0 })) };
         Object.assign(s, Feud.initial(), keep);
       });
     },
@@ -219,6 +238,7 @@
   const F = {
     title: v => commit(s => { s.title = v.trim() || s.title; }),
     teamName: (v, { t }) => commit(s => { s.teams[t].name = v.trim() || `Team ${+t + 1}`; }),
+    target: v => commit(s => { s.target = Math.max(1, parseInt(v, 10) || 300); }),
     teamScore: (v, { t }) => commit(s => { s.teams[t].score = Math.max(0, parseInt(v, 10) || 0); }),
     showQ: (v, d, el) => commit(s => { s.showQ = el.checked; }),
     hideP1: (v, d, el) => commit(s => { s.fm.hideP1 = el.checked; }),
@@ -250,7 +270,7 @@
   function renderTeams() {
     const r = S.round, live = r.phase === 'play' || r.phase === 'steal';
     const canAward = r.q && r.phase !== 'done';
-    return '<h3>Teams</h3>' + S.teams.map((t, i) => `
+    return `<div class="row between"><h3>Teams</h3><label class="check">First to <input id="win-target" class="dur" data-set="target" value="${S.target ?? 300}" inputmode="numeric"></label></div>` + S.teams.map((t, i) => `
       <div class="team ${live && r.control === i ? 'has-control' : ''}">
         <input id="team-name-${i}" class="team-name" data-set="teamName" data-t="${i}" value="${esc(t.name)}" aria-label="Team ${i + 1} name">
         <div class="team-score-row">

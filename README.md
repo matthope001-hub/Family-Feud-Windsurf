@@ -30,7 +30,7 @@ Host and board must be open in the same browser on the same computer.
 | Steal | Reveal the guess if it's on the board, then **Steal succeeds** or **Steal fails**. |
 | Round over | Reveal the rest, then **Next question**. |
 
-Revealing every answer while playing awards the bank automatically. `Ctrl+Z` undoes anything. ×2 / ×3 multipliers per round.
+Revealing every answer while playing awards the bank automatically. When a team reaches the winning score (300 by default, set under Teams), the board switches to the winner screen 3 seconds after the bank is awarded. `Ctrl+Z` undoes anything. ×2 / ×3 multipliers per round.
 
 ## Fast Money
 
