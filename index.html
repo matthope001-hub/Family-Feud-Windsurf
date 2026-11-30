@@ -1,276 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Family Feud Game</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feud</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center;
+    background: radial-gradient(ellipse at 50% 35%, #1c46c9, #040c33 75%);
+    color: #fff; font: 16px/1.5 system-ui, sans-serif;
+  }
+  main { text-align: center; padding: 24px; }
+  h1 { font: 400 64px/1 Impact, 'Anton', sans-serif; letter-spacing: 1px; margin: 0 0 8px; color: #f5c542; }
+  p { color: #b8c6ee; margin: 0 0 28px; }
+  .go { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  a { padding: 14px 26px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .host { background: #f5c542; color: #241a00; }
+  .board { border: 1px solid #f5c542; color: #f5c542; }
+  ol { text-align: left; max-width: 460px; margin: 32px auto 0; color: #b8c6ee; font-size: 14px; }
+</style>
 </head>
 <body>
-    <div class="game-container">
-        <header class="game-header">
-            <div class="header-nav">
-                <button class="nav-btn" onclick="goToWelcome()">🏠 Welcome</button>
-                <button class="nav-btn" onclick="openHostPanel()">🎙️ Host Panel</button>
-            </div>
-            <h1 class="game-title">FAMILY FEUD</h1>
-            <div class="score-board">
-                <div class="team-score">
-                    <h2>Team 1</h2>
-                    <span id="team1-score">0</span>
-                </div>
-                <div class="team-score">
-                    <h2>Team 2</h2>
-                    <span id="team2-score">0</span>
-                </div>
-            </div>
-        </header>
-
-        <main class="game-main">
-            <section class="question-section">
-                <div class="question-container">
-                    <h2 id="question-text">Loading question...</h2>
-                    <div class="answer-count">
-                        <span id="answers-found">0</span> / <span id="total-answers">8</span> answers found
-                    </div>
-                </div>
-            </section>
-
-            <section class="answers-section">
-                <div class="answers-grid">
-                    <div class="answer-slot" data-answer="1">
-                        <div class="answer-panel" id="panel-1">
-                            <div class="answer-face answer-front">1</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">1</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="2">
-                        <div class="answer-panel" id="panel-2">
-                            <div class="answer-face answer-front">2</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">2</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="3">
-                        <div class="answer-panel" id="panel-3">
-                            <div class="answer-face answer-front">3</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">3</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="4">
-                        <div class="answer-panel" id="panel-4">
-                            <div class="answer-face answer-front">4</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">4</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="5">
-                        <div class="answer-panel" id="panel-5">
-                            <div class="answer-face answer-front">5</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">5</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="6">
-                        <div class="answer-panel" id="panel-6">
-                            <div class="answer-face answer-front">6</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">6</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="7">
-                        <div class="answer-panel" id="panel-7">
-                            <div class="answer-face answer-front">7</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">7</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="answer-slot" data-answer="8">
-                        <div class="answer-panel" id="panel-8">
-                            <div class="answer-face answer-front">8</div>
-                            <div class="answer-face answer-back">
-                                <div class="answer-number">8</div>
-                                <div class="answer-text"></div>
-                                <div class="answer-points"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="input-section">
-                <div class="face-off-section" id="faceOffSection">
-                    <h3>FACE OFF!</h3>
-                    <div class="face-off-teams">
-                        <div class="face-off-team" id="team1-faceoff">
-                            <h4>Team 1</h4>
-                            <button class="buzz-btn" id="team1-buzz">BUZZ</button>
-                        </div>
-                        <div class="face-off-vs">VS</div>
-                        <div class="face-off-team" id="team2-faceoff">
-                            <h4>Team 2</h4>
-                            <button class="buzz-btn" id="team2-buzz">BUZZ</button>
-                        </div>
-                    </div>
-                    <div class="face-off-answer" id="faceOffAnswer"></div>
-                </div>
-                
-                <div class="regular-play-section" id="regularPlaySection" style="display: none;">
-                    <div class="input-container">
-                        <input type="text" id="answer-input" placeholder="Type your answer here..." maxlength="50">
-                        <button id="submit-answer">Submit Answer</button>
-                    </div>
-                    <div class="team-turn">
-                        <p>Current Turn: <span id="current-team">Team 1</span></p>
-                    </div>
-                </div>
-                
-                <div class="steal-section" id="stealSection" style="display: none;">
-                    <h3>STEAL OPPORTUNITY!</h3>
-                    <p>Team <span id="stealing-team">Team 2</span> can steal by giving one correct answer!</p>
-                    <div class="input-container">
-                        <input type="text" id="steal-input" placeholder="Type your steal answer..." maxlength="50">
-                        <button id="submit-steal">Steal Answer</button>
-                    </div>
-                </div>
-            </section>
-
-            <section class="controls-section">
-                <button id="new-game">New Game</button>
-                <button id="next-question">Next Question</button>
-                <button id="strike-btn">Add Strike</button>
-                <div class="strikes-container">
-                    <div class="strike" id="strike1"></div>
-                    <div class="strike" id="strike2"></div>
-                    <div class="strike" id="strike3"></div>
-                </div>
-            </section>
-        </main>
-
-        <section class="round-result" id="round-result" style="display: none;">
-            <div class="result-content">
-                <h2 id="result-message">Round Complete!</h2>
-                <p id="result-details"></p>
-                <button id="continue-btn">Continue</button>
-            </div>
-        </section>
-
-        <section class="fast-money" id="fastMoney" style="display: none;">
-            <div class="fast-money-container">
-                <header class="fast-money-header">
-                    <h2>⚡ FAST MONEY ROUND ⚡</h2>
-                    <div class="fast-money-timer">
-                        <span id="timer">60</span>
-                        <div class="timer-bar">
-                            <div class="timer-fill" id="timerFill"></div>
-                        </div>
-                    </div>
-                </header>
-
-                <main class="fast-money-main">
-                    <div class="fast-money-questions">
-                        <div class="question-slot" data-question="1">
-                            <span class="question-number">1.</span>
-                            <span class="question-text" id="question-1">Loading...</span>
-                        </div>
-                        <div class="question-slot" data-question="2">
-                            <span class="question-number">2.</span>
-                            <span class="question-text" id="question-2">Loading...</span>
-                        </div>
-                        <div class="question-slot" data-question="3">
-                            <span class="question-number">3.</span>
-                            <span class="question-text" id="question-3">Loading...</span>
-                        </div>
-                        <div class="question-slot" data-question="4">
-                            <span class="question-number">4.</span>
-                            <span class="question-text" id="question-4">Loading...</span>
-                        </div>
-                        <div class="question-slot" data-question="5">
-                            <span class="question-number">5.</span>
-                            <span class="question-text" id="question-5">Loading...</span>
-                        </div>
-                    </div>
-
-                    <div class="fast-money-inputs">
-                        <div class="input-row">
-                            <input type="text" class="fast-money-input" id="answer-1" placeholder="Answer 1" maxlength="30">
-                            <input type="text" class="fast-money-input" id="answer-2" placeholder="Answer 2" maxlength="30">
-                        </div>
-                        <div class="input-row">
-                            <input type="text" class="fast-money-input" id="answer-3" placeholder="Answer 3" maxlength="30">
-                            <input type="text" class="fast-money-input" id="answer-4" placeholder="Answer 4" maxlength="30">
-                        </div>
-                        <div class="input-row">
-                            <input type="text" class="fast-money-input" id="answer-5" placeholder="Answer 5" maxlength="30">
-                        </div>
-                    </div>
-
-                    <div class="fast-money-controls">
-                        <button id="start-fast-money" class="fast-money-btn start">Start Fast Money</button>
-                        <button id="submit-fast-money" class="fast-money-btn submit" style="display: none;">Submit Answers</button>
-                        <button id="reveal-answers" class="fast-money-btn reveal" style="display: none;">Reveal Answers</button>
-                    </div>
-                </main>
-
-                <div class="fast-money-scores">
-                    <div class="player-score">
-                        <h3 id="player-name">Player 1</h3>
-                        <div class="score-display" id="player-score">0</div>
-                        <div class="score-target">Target: 200</div>
-                    </div>
-                    <div class="player-score" id="player2-score-section" style="display: none;">
-                        <h3>Player 2</h3>
-                        <div class="score-display" id="player2-score">0</div>
-                        <div class="score-target">Target: 200</div>
-                    </div>
-                </div>
-
-                <div class="fast-money-results" id="fastMoneyResults" style="display: none;">
-                    <div class="results-content">
-                        <h2 id="fast-money-result-message">Fast Money Complete!</h2>
-                        <div class="answer-reveals" id="answerReveals">
-                            <!-- Answer reveals will be populated here -->
-                        </div>
-                        <div class="final-scores">
-                            <div class="final-score">
-                                <span id="final-player-name">Player 1:</span>
-                                <span id="final-player-score">0</span>
-                            </div>
-                            <div class="final-score" id="final-player2-score-row" style="display: none;">
-                                <span>Player 2:</span>
-                                <span id="final-player2-score">0</span>
-                            </div>
-                        </div>
-                        <button id="fast-money-continue" class="fast-money-btn continue">Continue</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </div>
-
-    <script src="script.js"></script>
+<main>
+  <h1>FEUD</h1>
+  <p>Run the host panel on your laptop. Put the board on the TV.</p>
+  <div class="go">
+    <a class="host" href="host.html">Host panel</a>
+    <a class="board" href="board.html" target="feud-board">Game board</a>
+  </div>
+  <ol>
+    <li>Open the host panel, then click <b>Open board</b>.</li>
+    <li>Drag the board window to the TV, click it once to enable sound, double-click for full screen.</li>
+    <li>Run the whole game from the host panel. Both windows must be in the same browser.</li>
+  </ol>
+</main>
 </body>
 </html>
