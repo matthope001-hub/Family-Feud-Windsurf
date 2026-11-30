@@ -28,7 +28,7 @@ const Feud = (() => {
     timer: { dur: [30, 35], left: 30, endsAt: 0, running: false }
   });
   const initial = () => ({
-    v: 2, rev: 0, title: "Natalie's Feuding Family", screen: 'title', showQ: true,
+    v: 2, rev: 0, title: "Natalie's Feuding Family", screen: 'title', showQ: true, target: 300,
     teams: [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }],
     round: newRound(), fm: newFM(), winner: null, fx: null
   });
