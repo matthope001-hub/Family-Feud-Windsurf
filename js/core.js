@@ -47,6 +47,7 @@ const Feud = (() => {
   const cache = {};
   const audio = n => cache[n] || (cache[n] = Object.assign(new Audio(SOUNDS[n]), { preload: 'auto' }));
   const play = n => { if (!SOUNDS[n]) return; const a = audio(n); a.currentTime = 0; a.play().catch(() => {}); };
+  const stop = n => { const a = cache[n]; if (a) { a.pause(); a.currentTime = 0; } };
   const stopAll = () => Object.values(cache).forEach(a => { a.pause(); a.currentTime = 0; });
   const preload = () => Object.keys(SOUNDS).forEach(audio);
 
@@ -140,6 +141,6 @@ const Feud = (() => {
 
   return {
     SOUNDS, initial, newRound, newFM, fmRow, load, save, subscribe,
-    play, stopAll, preload, parseQuestions, sheetCsvUrl, loadBank, saveBank, loadUsed, saveUsed, dedupe
+    play, stop, stopAll, preload, parseQuestions, sheetCsvUrl, loadBank, saveBank, loadUsed, saveUsed, dedupe
   };
 })();

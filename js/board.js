@@ -2,7 +2,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const stage = $('#stage');
-  let S = null, lastStamp = null, lastFx = null, live = false, timerBuzzed = 0;
+  let S = null, lastStamp = null, lastScreen = null, lastFx = null, live = false, timerBuzzed = 0;
 
   /* ---------- scale 1920x1080 stage to any screen ---------- */
   const fit = () => {
@@ -147,6 +147,16 @@
     S = next;
     render();
     handleFx(S.fx);
+    screenMusic();
+  }
+
+  // theme plays whenever the title screen comes up, and stops when it leaves
+  function screenMusic() {
+    if (S.screen === lastScreen) return;
+    const prev = lastScreen;
+    lastScreen = S.screen;
+    if (S.screen === 'title') sound('theme');
+    else if (prev === 'title') Feud.stop('theme');
   }
 
   const first = Feud.load() || Feud.initial();
@@ -158,6 +168,7 @@
     live = true;
     Feud.preload();
     $('#gate').classList.add('off');
+    if (S.screen === 'title') sound('theme');
   });
   addEventListener('dblclick', () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
