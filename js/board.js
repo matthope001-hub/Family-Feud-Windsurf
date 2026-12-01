@@ -170,6 +170,12 @@
     $('#gate').classList.add('off');
     if (S.screen === 'title') sound('theme');
   });
+  // forward hotkeys to the host so they work while the board window has focus
+  addEventListener('keydown', e => {
+    if (!/^[1-8xX ]$/.test(e.key) && !((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) return;
+    e.preventDefault();
+    Feud.sendKey({ key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
+  });
   addEventListener('dblclick', () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen();

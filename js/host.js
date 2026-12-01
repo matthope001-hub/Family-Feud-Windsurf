@@ -435,17 +435,33 @@
     }
     if (el.dataset.set && F[el.dataset.set]) F[el.dataset.set](el.value, { ...el.dataset }, el);
   });
+  // shortcuts work from the host window or (relayed) from the board window
+  function hotkey(k) {
+    if ((k.ctrl || k.meta) && k.key.toLowerCase() === 'z') return undo(), true;
+    if (k.ctrl || k.meta || k.alt) return false;
+    const onRound = tab === 'round' || S.screen === 'round';
+    const onFM = tab === 'fm' || S.screen === 'fm';
+    if (onRound && /^[1-8]$/.test(k.key)) return A.reveal({ i: +k.key - 1 }), true;
+    if (onRound && k.key.toLowerCase() === 'x') return A.strike(), true;
+    if (onFM && k.code === 'Space') return A.fmTimer(), true;
+    return false;
+  }
   document.addEventListener('keydown', e => {
-    if (e.target instanceof Element && e.target.closest('input, textarea, select')) {
+    const typing = e.target instanceof Element && e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select');
+    if (typing) {
       if (e.key === 'Enter' && e.target.matches('input[data-set]')) e.target.blur();
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (tab === 'round' && /^[1-8]$/.test(e.key)) A.reveal({ i: +e.key - 1 });
-    else if (tab === 'round' && e.key.toLowerCase() === 'x') A.strike();
-    else if (tab === 'fm' && e.code === 'Space') { e.preventDefault(); A.fmTimer(); }
+    if (hotkey({ key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey })) e.preventDefault();
   });
+  // only the host tab used most recently answers keys pressed on the board
+  const me = uid();
+  const claim = () => { try { localStorage.setItem('feud.activeHost', me); } catch {} };
+  claim();
+  addEventListener('focus', claim);
+  document.addEventListener('pointerdown', claim);
+  Feud.onKey(k => { if (localStorage.getItem('feud.activeHost') === me) hotkey(k); });
+
   $('#q-search').addEventListener('input', e => { search = e.target.value; renderQList(); });
 
   // live clock on the host

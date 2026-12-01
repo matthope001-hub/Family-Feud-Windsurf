@@ -43,6 +43,11 @@ const Feud = (() => {
     addEventListener('storage', e => { if (e.key === KEY && e.newValue) fn(JSON.parse(e.newValue)); });
   };
 
+  /* ---------- keys pressed on the board, relayed to the host ---------- */
+  const kc = 'BroadcastChannel' in self ? new BroadcastChannel('feud.keys') : null;
+  const sendKey = k => { if (kc) kc.postMessage(k); };
+  const onKey = fn => { if (kc) kc.addEventListener('message', e => fn(e.data)); };
+
   /* ---------- sound (board only) ---------- */
   const cache = {};
   const audio = n => cache[n] || (cache[n] = Object.assign(new Audio(SOUNDS[n]), { preload: 'auto' }));
@@ -140,7 +145,7 @@ const Feud = (() => {
   const saveUsed = set => write(USED_KEY, [...set]);
 
   return {
-    SOUNDS, initial, newRound, newFM, fmRow, load, save, subscribe,
+    SOUNDS, initial, newRound, newFM, fmRow, load, save, subscribe, sendKey, onKey,
     play, stop, stopAll, preload, parseQuestions, sheetCsvUrl, loadBank, saveBank, loadUsed, saveUsed, dedupe
   };
 })();
