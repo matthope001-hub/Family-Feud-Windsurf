@@ -116,6 +116,7 @@
     },
     screen: ({ v }) => {
       if (v === 'winner') return A.winner({ t: S.teams[1].score > S.teams[0].score ? 1 : 0 });
+      if (v === 'round' || v === 'fm') tab = v; // keep the host tab on what the board shows
       commit(s => { s.screen = v; });
     },
     winner: ({ t }) => commit(s => { s.winner = +t; s.screen = 'winner'; }, { type: 'winner' }),
@@ -183,6 +184,7 @@
         Object.assign(f.timer, { left: f.timer.dur[0], running: false, endsAt: 0 });
         s.screen = 'fm';
       });
+      tab = 'fm'; render();
     },
     fmSwap: ({ i }) => {
       const q = pick(1, new Set(S.fm.qs.map(x => x.id)))[0];
