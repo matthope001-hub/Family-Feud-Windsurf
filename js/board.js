@@ -2,7 +2,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const stage = $('#stage');
-  let S = null, lastRev = null, lastFx = null, live = false, timerBuzzed = 0;
+  let S = null, lastStamp = null, lastFx = null, live = false, timerBuzzed = 0;
 
   /* ---------- scale 1920x1080 stage to any screen ---------- */
   const fit = () => {
@@ -142,8 +142,8 @@
 
   /* ---------- sync ---------- */
   function apply(next) {
-    if (!next || next.rev === lastRev) return;
-    lastRev = next.rev;
+    if (!next || (next.stamp && next.stamp === lastStamp)) return;
+    lastStamp = next.stamp;
     S = next;
     render();
     handleFx(S.fx);

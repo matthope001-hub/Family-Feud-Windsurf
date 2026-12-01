@@ -5,6 +5,8 @@
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  // unique ids so two host tabs (or a reloaded host) never collide
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   let S = Feud.load() || Feud.initial();
   let bank = Feud.loadBank();
   const used = Feud.loadUsed();
@@ -17,7 +19,8 @@
     if (history.length > 80) history.shift();
     fn(S);
     S.rev++;
-    if (fx) S.fx = { id: S.rev, ...fx };
+    S.stamp = uid();
+    if (fx) S.fx = { id: uid(), ...fx };
     Feud.save(S);
     render();
     checkWin();
@@ -26,6 +29,7 @@
     if (!history.length) return toast('Nothing to undo');
     const prev = JSON.parse(history.pop());
     prev.rev = S.rev + 1;
+    prev.stamp = uid();
     prev.fx = S.fx; // never replay a sound on undo
     S = prev;
     Feud.save(S);
@@ -452,6 +456,12 @@
     el.textContent = left;
   }, 200);
 
-  Feud.save(S);
+  // keep any other open host tab in sync instead of overwriting it
+  Feud.subscribe(next => {
+    if (!next || next.stamp === S.stamp) return;
+    S = next;
+    render();
+  });
+
   render();
 })();
