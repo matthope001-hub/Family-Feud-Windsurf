@@ -72,24 +72,28 @@ body[data-screen="title"] #s-title { display: flex; flex-direction: column; alig
 .t-name { font-size: 40px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #cfe0ff; line-height: 1; max-width: 430px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-score { font-family: 'Anton', Impact, sans-serif; font-size: 96px; line-height: 1; margin-top: 8px; }
 .team.control { box-shadow: 0 0 0 6px var(--gold-3), 0 0 0 10px var(--gold-1), 0 0 60px 14px rgba(255,214,90,.55); animation: glow 1.6s ease-in-out infinite; }
-.team.control::after {
-  content: ''; position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%);
-  border: 16px solid transparent; border-top: 18px solid var(--gold-2);
+.t-player {
+  position: absolute; bottom: -54px; left: 50%; transform: translateX(-50%);
+  max-width: 440px; padding: 2px 22px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(3,10,44,.85); border: 2px solid var(--gold-3);
+  font-size: 32px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fff;
 }
+.t-player:empty { display: none; }
+.team.up .t-player { background: var(--gold); border-color: var(--gold-1); color: #2a1c00; animation: pop .4s cubic-bezier(.3,1.6,.5,1); }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px var(--gold-3), 0 0 0 10px var(--gold-1), 0 0 90px 22px rgba(255,214,90,.75); } }
 .bankbox { width: 360px; justify-self: center; }
 .bank { font-family: 'Anton', Impact, sans-serif; font-size: 120px; line-height: 1; }
 .mult { position: absolute; bottom: -52px; font-size: 38px; font-weight: 800; letter-spacing: 6px; color: var(--gold-2); }
 
 .question {
-  position: absolute; top: 250px; left: 160px; right: 160px; height: 84px;
+  position: absolute; top: 272px; left: 160px; right: 160px; height: 76px;
   display: flex; align-items: center; justify-content: center; text-align: center;
   font-size: 50px; font-weight: 700; line-height: 1.05; text-shadow: 0 3px 10px rgba(0,0,0,.6);
 }
 .question:empty { display: none; }
 
 .frame {
-  position: absolute; top: 350px; left: 150px; right: 150px; height: 620px;
+  position: absolute; top: 360px; left: 150px; right: 150px; height: 610px;
   padding: 16px; border-radius: 34px;
   background: var(--gold);
   box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6);

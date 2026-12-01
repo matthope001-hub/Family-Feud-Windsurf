@@ -12,6 +12,7 @@
   const used = Feud.loadUsed();
   const history = [];
   let tab = 'round', search = '';
+  const openRoster = new Set();
 
   /* ---------- state ---------- */
   function commit(fn, fx) {
@@ -76,9 +77,11 @@
     commit(s => {
       s.round = {
         ...Feud.newRound(), id: q.id, q: q.q, mult: s.round.mult, phase: 'faceoff',
+        fo: [s.foTurn || 0, s.foTurn || 0], turn: 0,
         answers: q.a.map(([text, pts]) => ({ text, pts, shown: false }))
       };
       s.screen = 'round';
+      s.foTurn = (s.foTurn || 0) + 1; // next question brings up the next pair
     });
   }
   function addToBank(list) {
@@ -110,7 +113,7 @@
     newGame: () => {
       if (!confirm('Start a new game? Scores, the current round and Fast Money will be cleared.')) return;
       commit(s => {
-        const keep = { rev: s.rev, title: s.title, target: s.target ?? 300, teams: s.teams.map(t => ({ name: t.name, score: 0 })) };
+        const keep = { rev: s.rev, title: s.title, target: s.target ?? 300, teams: s.teams.map(t => ({ name: t.name, score: 0, players: t.players || ['', '', '', '', ''] })) };
         Object.assign(s, Feud.initial(), keep);
       });
     },
@@ -136,6 +139,7 @@
         const r = s.round;
         r.answers[i].shown = true;
         if (scoring) r.bank += a.pts * r.mult;
+        if (r.phase === 'play') r.turn = (r.turn || 0) + 1;
         if (r.phase === 'play' && r.answers.every(x => x.shown)) award(s, r.control);
       }, { type: 'reveal', top: i === 0 });
     },
@@ -145,13 +149,14 @@
       if (r.phase === 'steal') return A.steal({ ok: '0' });
       if (r.phase === 'play') {
         const n = r.strikes + 1;
-        return commit(s => { s.round.strikes = n; if (n >= 3) s.round.phase = 'steal'; }, { type: 'strike', n });
+        return commit(s => { const r = s.round; r.strikes = n; r.turn = (r.turn || 0) + 1; if (n >= 3) r.phase = 'steal'; }, { type: 'strike', n });
       }
       commit(() => {}, { type: 'strike', n: 1 }); // face-off miss or after the round: X only
     },
     control: ({ t }) => commit(s => {
       const r = s.round;
       r.control = +t;
+      r.turn = ((r.fo || [0, 0])[r.control]) + 1; // play starts with the player after the face-off player
       if (r.phase === 'faceoff') r.phase = 'play';
     }),
     steal: ({ ok }) => {
@@ -163,6 +168,17 @@
     award: ({ t }) => {
       if (S.round.phase === 'done' || !S.round.q) return;
       commit(s => award(s, +t), { type: 'award' });
+    },
+    skip: () => commit(s => {
+      const r = s.round;
+      if (r.phase === 'faceoff') r.fo = (r.fo || [0, 0]).map(x => x + 1);
+      else if (r.phase === 'play') r.turn = (r.turn || 0) + 1;
+    }),
+    roster: ({ t }) => { openRoster.has(t) ? openRoster.delete(t) : openRoster.add(t); render(); },
+    fmUseTeam: ({ t }) => {
+      const p = Feud.roster(S.teams[t]);
+      if (p.length < 2) return toast(`Add at least 2 players to ${S.teams[t].name} first`);
+      commit(s => { s.fm.players[0].name = p[0]; s.fm.players[1].name = p[1]; });
     },
     mult: ({ v }) => commit(s => {
       const r = s.round;
@@ -181,6 +197,10 @@
         f.qs = qs.map(q => ({ id: q.id, q: q.q, a: q.a }));
         f.players.forEach(p => { p.rows = qs.map(() => Feud.fmRow()); });
         f.active = 0; f.hideP1 = false;
+        const lead = Feud.roster(s.teams[s.teams[1].score > s.teams[0].score ? 1 : 0]);
+        if (lead.length >= 2 && /^Player [12]$/.test(f.players[0].name) && /^Player [12]$/.test(f.players[1].name)) {
+          f.players[0].name = lead[0]; f.players[1].name = lead[1];
+        }
         Object.assign(f.timer, { left: f.timer.dur[0], running: false, endsAt: 0 });
         s.screen = 'fm';
       });
@@ -244,6 +264,10 @@
   const F = {
     title: v => commit(s => { s.title = v.trim() || s.title; }),
     teamName: (v, { t }) => commit(s => { s.teams[t].name = v.trim() || `Team ${+t + 1}`; }),
+    player: (v, { t, k }) => commit(s => {
+      const p = s.teams[t].players || (s.teams[t].players = ['', '', '', '', '']);
+      p[k] = v.trim();
+    }),
     target: v => commit(s => { s.target = Math.max(1, parseInt(v, 10) || 300); }),
     teamScore: (v, { t }) => commit(s => { s.teams[t].score = Math.max(0, parseInt(v, 10) || 0); }),
     showQ: (v, d, el) => commit(s => { s.showQ = el.checked; }),
@@ -288,7 +312,23 @@
           <button data-act="award" data-t="${i}" ${canAward ? '' : 'disabled'}>Give bank (${r.bank})</button>
           <button data-act="winner" data-t="${i}" class="quiet">Winner</button>
         </div>
+        <button class="quiet roster-toggle" data-act="roster" data-t="${i}">Players (${Feud.roster(t).length}) ${openRoster.has(String(i)) ? '▴' : '▾'}</button>
+        ${openRoster.has(String(i)) ? `<div class="roster">${[0, 1, 2, 3, 4].map(k => `<input id="pl-${i}-${k}" data-set="player" data-t="${i}" data-k="${k}" value="${esc((t.players || [])[k] || '')}" placeholder="Player ${k + 1}${k === 0 ? ' (captain)' : ''}">`).join('')}</div>` : ''}
       </div>`).join('');
+  }
+
+  function upStrip() {
+    const r = S.round, T = S.teams, u = Feud.upNow(S, true);
+    if (r.phase === 'faceoff') return `<div class="upnow"><span class="label">Face-off</span>
+      <b>${esc(u.names[0])}</b> <span class="muted">${esc(T[0].name)}</span> <span class="vs">vs</span>
+      <b>${esc(u.names[1])}</b> <span class="muted">${esc(T[1].name)}</span>
+      <button class="quiet" data-act="skip">Next pair ›</button></div>`;
+    if (r.phase === 'play') return `<div class="upnow"><span class="label">Up now</span>
+      <b>${esc(u.names[r.control])}</b> <span class="muted">${esc(T[r.control].name)}</span>
+      <button class="quiet" data-act="skip">Skip player ›</button></div>`;
+    if (r.phase === 'steal') return `<div class="upnow"><span class="label">Steal</span>
+      <span class="muted">${esc(T[1 - r.control].name)} confers —</span> <b>${esc(u.names[1 - r.control])}</b> <span class="muted">answers</span></div>`;
+    return '';
   }
 
   function renderRound() {
@@ -331,6 +371,7 @@
           <label class="check"><input id="showQ" type="checkbox" data-set="showQ" ${S.showQ ? 'checked' : ''}> Show question on board</label>
         </div>
       </div>
+      ${upStrip()}
       ${r.q ? `<div class="answers">${answers}</div>` : ''}
       <div class="status">
         <div class="stat"><span class="label">Bank</span><b>${r.bank}</b></div>
@@ -386,6 +427,7 @@
         ${f.players.map((pl, i) => `<input id="fm-name-${i}" data-set="fmName" data-p="${i}" value="${esc(pl.name)}" aria-label="Player ${i + 1} name">
           <input id="fm-dur-${i}" class="dur" data-set="fmDur" data-p="${i}" value="${t.dur[i]}" inputmode="numeric" title="Seconds"> s`).join('<span class="sep"></span>')}
         <span>Target</span><input id="fm-target" class="dur" data-set="fmTarget" value="${f.target}" inputmode="numeric">
+        ${S.teams.map((tm, i) => `<button class="quiet" data-act="fmUseTeam" data-t="${i}">Use ${esc(tm.name)} players</button>`).join('')}
         <button class="quiet" data-act="fmPick">New 5 questions</button>
       </div>
     </div>`;

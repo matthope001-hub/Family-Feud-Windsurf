@@ -32,6 +32,16 @@ Host and board must be open in the same browser on the same computer.
 
 Revealing every answer while playing awards the bank automatically. When a team reaches the winning score (300 by default, set under Teams), the board switches to the winner screen 3 seconds after the bank is awarded. `Ctrl+Z` undoes anything. ×2 / ×3 multipliers per round.
 
+## Players
+
+Under each team, open **Players** and enter up to 5 names (first = captain). The host panel then shows who's up:
+
+- **Face-off:** player 1 vs player 1, then 2 vs 2 on the next question, and so on. **Next pair ›** skips ahead.
+- **Playing:** starts with the player after the face-off player and moves down the line on every reveal or strike. **Skip player ›** moves on manually.
+- **Steal:** the stealing team's captain answers.
+
+The board shows the current name(s) under the team scores. Fast Money can pull its two players from a team (**Use … players**), and picks the leading team's first two automatically.
+
 ## Fast Money
 
 **Set up Fast Money** picks 5 unused questions (↻ swaps one). Type what the player said — it auto-matches the survey answer — then reveal **Answer** and **Points**. `Space` starts/pauses the timer (30s / 35s by default). Player 1's answers hide automatically when you switch to Player 2. Winner banner at 200.

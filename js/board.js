@@ -64,7 +64,11 @@
     $('#title-text').textContent = S.title;
     document.title = S.title + ' — Board';
 
+    const up = Feud.upNow(S);
     S.teams.forEach((t, i) => {
+      const pl = $(`#t${i}-player`);
+      if (pl.textContent !== (up.names[i] || '')) { pl.textContent = up.names[i] || ''; pl.parentElement.classList.remove('up'); }
+      pl.parentElement.classList.toggle('up', up.active === i && !!up.names[i]);
       $(`#t${i}-name`).textContent = t.name;
       setNum($(`#t${i}-score`), t.score);
       $('#team' + i).classList.toggle('control', r.control === i && (r.phase === 'play' || r.phase === 'steal'));

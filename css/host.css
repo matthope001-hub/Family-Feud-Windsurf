@@ -158,3 +158,13 @@ body[data-tab="round"] #tab-round, body[data-tab="fm"] #tab-fm, body[data-tab="q
   .bar { flex-wrap: wrap; }
   .answers { grid-auto-flow: row; grid-template-rows: none; }
 }
+
+/* rosters + who's up */
+.roster-toggle { width: 100%; margin-top: 8px; padding: 6px; font-size: 12px; }
+.roster { display: grid; gap: 6px; margin-top: 6px; }
+.roster input { padding: 6px 8px; font-size: 13px; }
+.upnow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+.upnow b { font-size: 18px; color: var(--gold); }
+.upnow .muted { color: var(--muted); }
+.upnow .vs { color: var(--muted); font-weight: 700; margin: 0 4px; }
+.upnow button { margin-left: auto; padding: 4px 10px; }

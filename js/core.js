@@ -29,9 +29,26 @@ const Feud = (() => {
   });
   const initial = () => ({
     v: 2, rev: 0, title: "Natalie's Feuding Family", screen: 'title', showQ: true, target: 300,
-    teams: [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }],
+    teams: [{ name: 'Team 1', score: 0, players: ['', '', '', '', ''] }, { name: 'Team 2', score: 0, players: ['', '', '', '', ''] }],
+    foTurn: 0,
     round: newRound(), fm: newFM(), winner: null, fx: null
   });
+
+  /* ---------- who's up ---------- */
+  const DEFAULT_PLAYERS = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'];
+  const roster = (t, fallback) => {
+    const p = (t.players || []).map(x => String(x).trim()).filter(Boolean);
+    return p.length ? p : fallback ? DEFAULT_PLAYERS : [];
+  };
+  // names: [team0, team1] (null = nobody shown), active: team whose player is answering
+  function upNow(S, fallback = false) {
+    const r = S.round, out = { names: [null, null], active: null };
+    const pick = (t, i) => { const p = roster(S.teams[t], fallback); return p.length ? p[((i % p.length) + p.length) % p.length] : null; };
+    if (r.phase === 'faceoff') out.names = [0, 1].map(t => pick(t, (r.fo || [0, 0])[t]));
+    else if (r.phase === 'play' && r.control != null) { out.names[r.control] = pick(r.control, r.turn || 0); out.active = r.control; }
+    else if (r.phase === 'steal' && r.control != null) { const t = 1 - r.control; out.names[t] = pick(t, 0); out.active = t; }
+    return out;
+  }
 
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -145,7 +162,7 @@ const Feud = (() => {
   const saveUsed = set => write(USED_KEY, [...set]);
 
   return {
-    SOUNDS, initial, newRound, newFM, fmRow, load, save, subscribe, sendKey, onKey,
+    SOUNDS, initial, newRound, newFM, fmRow, load, save, subscribe, sendKey, onKey, roster, upNow,
     play, stop, stopAll, preload, parseQuestions, sheetCsvUrl, loadBank, saveBank, loadUsed, saveUsed, dedupe
   };
 })();
