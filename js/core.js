@@ -16,7 +16,7 @@ const Feud = (() => {
     faceoff: 'sounds/face-off.mp3',
     fmReveal: 'sounds/fast-money-answer-reveal.mp3',
     win: 'sounds/correct-answer.mp3',
-    theme: 'sounds/family-feud-theme-original.mp3'
+    theme: 'sounds/family-feud-theme-feud-audio.mp3'
   };
 
   const newRound = () => ({ id: null, q: '', answers: [], strikes: 0, control: null, phase: 'idle', bank: 0, mult: 1, winner: null });
